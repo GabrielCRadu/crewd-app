@@ -1,3 +1,5 @@
+import { tr } from '../i18n';
+import { normalizeMessageText } from '../utils/chatRules';
 import { getPerson } from './peopleService';
 import { sendDm, subscribeToDmMessages, subscribeToMyDms } from './dmFirestore';
 import type { RemoteDm } from './dmFirestore';
@@ -150,11 +152,25 @@ export function sortedThreads(all: DirectThreads): { personId: string; last: Dir
     .sort((a, b) => b.last.sentAt.getTime() - a.last.sentAt.getTime());
 }
 
+/** Ce vede cine încearcă să scrie cuiva care nu-i mai e prieten (dezamicit sau blocat). */
+export const NOT_FRIENDS_MESSAGE = 'Nu mai sunteți prieteni.';
+
+/**
+ * Mesajul pentru utilizator când un mesaj direct nu s-a trimis. firestore.rules lasă doar prietenii să-și
+ * scrie: refuzul înseamnă că nu mai sunteți prieteni, nu o problemă de conexiune.
+ */
+export function dmSendErrorMessage(e: unknown): string {
+  const code = typeof e === 'object' && e !== null && 'code' in e ? String((e as { code: unknown }).code) : '';
+  if (code === 'permission-denied') return tr(NOT_FRIENDS_MESSAGE);
+  return tr('Nu a mers. Verifică conexiunea și încearcă din nou.');
+}
+
 export async function sendDirectText(personId: string, text: string): Promise<void> {
-  const trimmed = text.trim();
-  if (!trimmed) return;
-  if (isReal(personId) && me) await sendDm(me, personId, { text: trimmed });
-  else addMessage(personId, { fromMe: true, text: trimmed });
+  // Aceeași curățare ca în chatul de grup: un mesaj doar din caractere invizibile nu se trimite.
+  const clean = normalizeMessageText(text);
+  if (!clean) return;
+  if (isReal(personId) && me) await sendDm(me, personId, { text: clean });
+  else addMessage(personId, { fromMe: true, text: clean });
 }
 
 /** DEMO: răspunsurile prietenului la un eveniment trimis. */
@@ -163,11 +179,12 @@ const DEMO_REPLY_DELAY_MS = 2500;
 
 /** Trimite un eveniment unui prieten (apare ca un card cu afiș în conversație). */
 export async function sendEventToFriend(personId: string, eventId: string, note?: string): Promise<void> {
+  const text = (note && normalizeMessageText(note)) || undefined;
   if (isReal(personId) && me) {
-    await sendDm(me, personId, { eventId, text: note?.trim() || undefined });
+    await sendDm(me, personId, { eventId, text });
     return;
   }
-  addMessage(personId, { fromMe: true, eventId, text: note?.trim() || undefined });
+  addMessage(personId, { fromMe: true, eventId, text });
   // DEMO: prietenul răspunde după câteva secunde.
   const reply = DEMO_REPLIES[counter % DEMO_REPLIES.length]!;
   setTimeout(() => addMessage(personId, { fromMe: false, text: reply }), DEMO_REPLY_DELAY_MS);

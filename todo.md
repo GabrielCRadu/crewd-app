@@ -14,18 +14,18 @@ Actualizează lista când rezolvi ceva sau adaugi un mock nou.
 - [ ] **Blocarea după raportări** la grupulețe folosește reputația mock (`ratingsService`, `ME_ID`); se verifică doar în aplicație, nu în regulile Firestore.
 - [ ] **Anunțul „grupulețul nu s-a format”**: grupulețele expirate doar dispar din listă; nu există încă un mesaj/notificare pentru membri.
 - [ ] **Prietenii**: `FRIENDS` (Hartă, statisticile din Profil, „merg și ei”). Pozițiile sunt decalaje față de locația dispozitivului. Harta îi citește prin `src/services/friendsMapService.ts` (statusul și „Vezi evenimentul” vin din `friendsGoing`); acolo se leagă datele reale.
-- [ ] **Prietenii și cererile de prietenie** (Cami): `src/services/friendsService.ts`, doar în memorie (adaugă, acceptă, refuză, elimină, blochează). Profilul altei persoane și lista de prieteni folosesc `PEOPLE` prin `src/services/peopleService.ts`. Pentru Firestore trebuie un profil public separat (`users/{uid}` e privat) și o colecție de prietenii, cu reguli noi.
+- [x] ~~Prietenii și cererile de prietenie~~: pentru conturile reale sunt în Firestore (`friendships/`, `blocks/`, profil public în `profiles/`). Persoanele de test (`PEOPLE`) rămân doar în memorie.
 - [ ] **Notificarea de cerere de prietenie** (Cami, `FriendRequestPopup`): apare în colțul din dreapta sus. DEMO: Tudor îți trimite o cerere la 8 secunde după pornire (`scheduleDemoFriendRequest` în `friendsService`); de scos când cererile vin din Firestore (onSnapshot).
 - [ ] **Prietenii altor persoane și cei comuni** (Cami): `MOCK_FRIENDSHIPS` (`src/data/mockFriendships.ts`). Cu Firebase: o colecție de prietenii vizibile.
 - [ ] **„Vă potriviți”** (Cami): cine ți-a dat „Aș mai ieși” e mock (`THEY_WOULD_GO_AGAIN` în `mockRatings.ts`); notificarea apare doar pe telefonul tău. Cu Firebase: se verifică pe server și primesc amândoi notificarea.
-- [ ] **Mesaje directe** (Cami, `directMessagesService`): doar în memorie, cu un răspuns automat DEMO după ce trimiți un eveniment. Cu Firebase: `directChats/{uidA_uidB}/messages` și reguli noi.
+- [x] ~~Mesaje directe~~: între prieteni, în Firestore (`dms/{a_b}/messages`), moderate automat. Fără `.env.local` rămân în memorie.
 - [x] ~~Reamintire cu o oră înainte de evenimentele la care ești înscris~~ (Cami, `remindersService`, `expo-notifications`): notificări locale, merg și în Expo Go.
 - [ ] **Codul QR și linkul de invitație** (Cami + username-uri): linkul e `crewd://invite/<username>` (în Expo Go `exp://…/--/invite/<username>`). Persoanele de test (`PEOPLE`, username din nume: `maria`, `andrei`…) deschid profilul complet; conturile reale deschid fișa publică (poza mică, nume, @username), încă **fără „Adaugă prieten”** (vine cu prietenii pe Firestore). Un link `https://…/invite/<username>` cere un domeniu propriu. „Salvează codul QR” nu e făcut.
 - [ ] **Username-uri**: fixe după alegere (schimbarea, cu redirecționare de la numele vechi, nu e făcută); username-urile obscene nu sunt moderate (doar o listă de nume rezervate); nu se poate căuta un om după username.
 - [ ] **Poza de profil obligatorie**: nu se verifică dacă e chiar fața ta (verificare cu AI, mai târziu). Pozele sunt 400×400 (fără Firebase Storage), deci poza mărită (`PhotoViewer`, Cami) e mai puțin clară.
 - [ ] **Raportarea din profilul cuiva** (meniul ⋯): se adună la totalul de rapoarte din `ratingsService`, doar în memorie.
 - [ ] **Cine merge / câți caută companie** la un eveniment: generate stabil din id (`demoSocial` în `src/services/eventsService.ts`). Trebuie calculate din înscrierile reale.
-- [ ] **Evenimente trecute pentru istoric**: `e16`–`e18` (`PAST_JOINED_EVENT_IDS` în `src/data/mockEvents.ts`), adăugate peste datele din Firestore ca să meargă istoricul și evaluările.
+- [x] ~~Evenimente trecute pentru istoric~~: `e16`–`e18` nu se mai amestecă în conturile reale (doar în modul fără `.env.local`).
 - [ ] **Evaluări și reputație**: `src/data/mockRatings.ts` + `src/services/ratingsService.ts`, doar în memorie. `ME_ID` trebuie înlocuit cu uid-ul din Auth. Raportările nu blochează încă pe nimeni.
 - [ ] **Badge-uri pe profil** (Stef): `src/services/badgesService.ts` + `src/data/mockBadges.ts`, doar în memorie. Voturile celorlalți și badge-urile automate ale altor persoane sunt mock; ale tale se calculează din istoric (`src/utils/badgeRules.ts`). Cu Firestore, numărarea celor 3 persoane diferite trebuie făcută pe server, cu reguli noi.
 - [ ] **Amintiri** (Stef): `src/services/memoriesService.ts` + `src/data/mockMemories.ts`, doar în memorie (pozele tale dispar la repornire). Amintirile celorlalți sunt mock, cu poze de pe Unsplash (de scos înainte de prezentare, ca restul). Cu Firebase: pozele în Storage și reguli care lasă amintirile „doar prieteni” numai prietenilor.
@@ -48,7 +48,7 @@ Actualizează lista când rezolvi ceva sau adaugi un mock nou.
 - [x] ~~Profil → Editează~~: făcut de Cami (poză, nume, oraș, bio, preferințe). Data nașterii și genul sunt blocate după onboarding.
 - [x] ~~Hartă → **Vezi evenimentul**~~: deschide detaliile evenimentului la care merge prietenul (dezactivat dacă nu merge nicăieri).
 - [ ] Hartă → **Scrie-i**: deschide doar lista de chat-uri; nu există încă mesaje private.
-- [ ] Conversație → **Pe hartă** (bannerul „Ne vedem”).
+- [x] ~~Conversație → Pe hartă~~: deschide locul întâlnirii în Google Maps.
 
 ## Neimplementat
 
@@ -69,7 +69,7 @@ Actualizează lista când rezolvi ceva sau adaugi un mock nou.
 - [ ] **Reguli: propunerea de grup fără listă fixă de câmpuri** (`firestore.rules`, regula de creare a grupului): adaugă `keys().hasOnly([...])` și `tags.size() <= 30`, ca un cont rău-intenționat să nu poată umple un grup (~1 MB) sau crea grupuri la nesfârșit.
 - [ ] **Intrarea / propunerea eșuează dacă `groupByEvent` arată spre un grup din care ai ieșit** (`groupsService.ts`, join și propose): `removeMember(previous)` doar dacă `previous.memberUids` te mai conține (ca în `firestoreLeave`).
 - [ ] **Ștergerea contului întreruptă la ultimul pas** (`AuthContext.tsx`, `deleteAccount`): dacă `deleteCurrentUser()` eșuează, username-ul e deja eliberat; prinde eroarea și cere reîncercarea imediată (sau rezervă din nou username-ul).
-- [ ] **DM fără `maxLength`** (`DirectChatScreen.tsx`): peste 1000 de caractere apare o eroare generică; adaugă `maxLength={1000}`.
+- [x] ~~DM fără `maxLength`~~: câmpul are acum limită.
 
 ## Din auditul lui Stef (rămase)
 
@@ -80,3 +80,22 @@ Actualizează lista când rezolvi ceva sau adaugi un mock nou.
 - [ ] Linkuri de invitație https verificate în loc de `crewd://`.
 - [ ] Limită de viteză pentru scrieri (mesaje, grupuri).
 - [ ] Decizii de echipă: genul (îl folosim sau nu), reputație publică vs. privată, check-in pentru badge-uri, chatul după eveniment.
+
+## Din scanarea din 3 dec 2026 (rămase)
+
+- [ ] **Previzualizarea DM-urilor fără moderare** (`firestore.rules`, `dms/{pair}` → `lastText`): textul din lista de conversații poate fi scris direct, fără mesaj. De mutat scrierea lui în Cloud Function (după moderare) sau verificat în reguli că există mesajul nou în același batch.
+- [ ] **„…” 60 de secunde în lista de DM-uri**: previzualizarea nu știe că moderarea a aprobat mesajul (`checked` e doar pe mesaj). Funcția ar trebui să marcheze și `dms/{pair}` (cere schimbare în reguli, `validLast` are listă fixă de câmpuri).
+- [ ] **Cererile de prietenie refuzate se pot retrimite la nesfârșit** (fiecare deschide un popup). Un marcaj `declined` sau o pauză între cereri.
+- [ ] **Chatul de grup încarcă doar ultimele 50 de mesaje**, fără „vezi mai vechi” (`chatService.ts`).
+- [ ] **Ștergerea contului lasă conversația DM a celuilalt orfană** (`deleteMyDms` șterge documentul comun). De șters toată conversația din `cleanupDeletedUser`.
+- [ ] **Card de eveniment în DM** pentru un eveniment care nu mai e în listă (peste 60 de zile): apare doar ora; de pus „Eveniment indisponibil”.
+- [ ] **Scorurile tag-urilor nu sortează nimic**: `tagScores` se salvează, dar `scoreEvent` nu e folosit (evenimentele sunt sortate doar după dată). Fie le folosim la ordonare, fie nu le mai colectăm (și scoatem din politica de confidențialitate).
+- [ ] **Acceptarea termenilor nu se salvează** (`SignUpScreen`): de pus `termsAcceptedAt` și versiunea în `users/{uid}`.
+- [ ] **Raportează pe profilurile reale**: meniul ⋯ are doar Blochează (împreună cu colecția `reports/` de mai sus).
+- [ ] **Pluralul în română** (`trPlural`): lipsește forma cu „de” de la 20 în sus („20 de prieteni”).
+- [ ] **Locația refuzată rămâne refuzată până la repornire** (`useUserLocation.ts`): rezultatul `denied` / `error` se ține minte toată sesiunea.
+- [ ] **„Alege un grup” la un eveniment care începe în mai puțin de ~30 de minute**: toate grupurile sunt închise și propunerea eșuează; de ascuns butonul.
+- [ ] **`groupByEvent` nu se curăță** pentru evenimentele trecute: un abonament pentru fiecare grup din istoric.
+- [ ] **`EventGroupsScreen` / `ProposeGroupScreen`** fără eveniment găsit: spinner la nesfârșit în loc de „nu a fost găsit”.
+- [ ] **Harta montează markerii evenimentelor și când tab-ul nu e vizibil** (modul Evenimente din `FriendsMapScreen`).
+- [ ] **Cod rămas**: `ScreenGlow` (nu desenează nimic, importat în 7 ecrane), `@react-navigation/bottom-tabs` folosit doar pentru tipuri.

@@ -91,7 +91,7 @@ export default function ChatsScreen({ navigation }: Props) {
             {sorted.map((g) => {
               const status = groupStatus(g, now);
               const event = eventOf(g);
-              const title = event?.title ?? 'Eveniment';
+              const title = event?.title ?? tr('Eveniment');
               const memberNames = Object.values(g.members)
                 .map((m) => m.name)
                 .join(', ');

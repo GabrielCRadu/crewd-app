@@ -5,7 +5,7 @@ import { colors, onThemeChange } from '../../theme/colors';
 import { glass } from '../../theme/shape';
 import { tr } from '../../i18n';
 import type { ChatRow } from '../../types/chat';
-import { removedMessageText } from '../../utils/chatRules';
+import { isDeletedMessage, removedMessageText } from '../../utils/chatRules';
 
 const AVATAR_SIZE = 28;
 
@@ -29,11 +29,12 @@ export default function MessageRow({
   const { message, isMine, showName, showAvatar, photo, time } = row;
 
   // Ascuns de moderarea automată: ceilalți văd doar că a fost eliminat, autorul și motivul.
-  if (message.removed) {
+  // Mesajul unui cont șters (text gol): „Mesaj șters”, la fel de discret, fără nume și fără profil de deschis.
+  if (message.removed || isDeletedMessage(message)) {
     return (
       <View style={[styles.bubble, styles.bubbleRemoved, isMine ? styles.mine : styles.removedOther]}>
         <Text style={styles.removedText}>
-          {removedMessageText(message.removed.category, isMine)}
+          {message.removed ? removedMessageText(message.removed.category, isMine) : tr('Mesaj șters')}
           <Text style={styles.time}>{`  ${time}`}</Text>
         </Text>
       </View>

@@ -16,6 +16,7 @@ import {
   cancelFriendRequest,
   declineFriendRequest,
   idsWithStatus,
+  unblockPerson,
 } from '../services/friendsService';
 import { commonTags, getPerson } from '../services/peopleService';
 import { colors, onThemeChange } from '../theme/colors';
@@ -24,7 +25,7 @@ import { glass, radii } from '../theme/shape';
 import type { Person } from '../types/social';
 import type { PublicProfile } from '../types/user';
 import { personFromPublic } from '../utils/publicProfile';
-import { tr } from '../i18n';
+import { tr, trPlural } from '../i18n';
 
 type Props = NativeStackScreenProps<ProfileStackParamList, 'FriendsList'>;
 
@@ -37,7 +38,7 @@ function peopleOf(ids: string[], real: Record<string, PublicProfile | null>): Pe
 
 /**
  * Prietenii tăi: sus cererile primite (Acceptă / Refuză), apoi prietenii,
- * apoi cererile trimise (Anulează). Un rând deschide profilul persoanei.
+ * apoi cererile trimise (Anulează), apoi cei blocați (Deblochează). Un rând deschide profilul persoanei.
  */
 export default function FriendsListScreen({ navigation }: Props) {
   const friends = useFriends();
@@ -45,18 +46,20 @@ export default function FriendsListScreen({ navigation }: Props) {
   const myTags = useMemo(() => allProfileTags(profile), [profile]);
 
   // Conturile reale din listă (cele care nu sunt persoane de test): numele și poza din profilul lor public.
-  const realIds = Object.keys(friends).filter((id) => friends[id] !== 'blocked' && !getPerson(id));
+  // Și cei blocați: altfel n-ar avea nume în secțiunea „Blocați” (singurul loc de unde îi poți debloca).
+  const realIds = Object.keys(friends).filter((id) => !getPerson(id));
   const real = usePublicProfiles(realIds);
   const incoming = peopleOf(idsWithStatus(friends, 'incoming'), real);
   const accepted = peopleOf(idsWithStatus(friends, 'friends'), real);
   const outgoing = peopleOf(idsWithStatus(friends, 'outgoing'), real);
+  const blocked = peopleOf(idsWithStatus(friends, 'blocked'), real);
 
   const openPerson = (personId: string) =>
     getPerson(personId) ? navigation.navigate('PersonProfile', { personId }) : navigation.navigate('UserProfile', { uid: personId });
 
   const subtitle = (p: Person) => {
     const shared = commonTags(p, myTags).length;
-    return [p.age, p.city, shared > 0 ? `${shared} tag-uri comune` : null].filter(Boolean).join(' · ');
+    return [p.age, p.city, shared > 0 ? trPlural(shared, '{n} tag comun', '{n} tag-uri comune') : null].filter(Boolean).join(' · ');
   };
 
   return (
@@ -118,6 +121,21 @@ export default function FriendsListScreen({ navigation }: Props) {
                 <PersonInfo person={p} subtitle={tr('Așteaptă răspuns')} onPress={() => openPerson(p.id)} />
                 <Pressable onPress={() => cancelFriendRequest(p.id).catch(showFriendActionError)} hitSlop={8}>
                   <Text style={styles.link}>{tr('Anulează')}</Text>
+                </Pressable>
+              </View>
+            ))}
+          </View>
+        ) : null}
+
+        {/* Cei blocați: doar aici îi poți debloca (nu apar nicăieri altundeva în aplicație) */}
+        {blocked.length > 0 ? (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>{tr('Blocați')}</Text>
+            {blocked.map((p) => (
+              <View key={p.id} style={styles.row}>
+                <PersonInfo person={p} subtitle={tr('Blocat')} />
+                <Pressable onPress={() => unblockPerson(p.id).catch(showFriendActionError)} hitSlop={8}>
+                  <Text style={styles.link}>{tr('Deblochează')}</Text>
                 </Pressable>
               </View>
             ))}

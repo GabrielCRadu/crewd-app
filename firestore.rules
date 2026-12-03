@@ -147,7 +147,9 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids', 'members'])
           && request.auth.uid in resource.data.memberUids
           && request.resource.data.memberUids == resource.data.memberUids.removeAll([request.auth.uid])
-          && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid]);
+          && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid])
+          // Intrarea ta se șterge, nu se rescrie (altfel ai putea lăsa în grup alt nume sau altă poză).
+          && !(request.auth.uid in request.resource.data.members);
 
         // Miniatura: un membru își schimbă doar `photo` din propria intrare (când își schimbă poza de profil).
         allow update: if request.auth != null
@@ -280,13 +282,17 @@ service cloud.firestore {
         && validUsername(request.resource.data.username)
         && usernameKey(request.resource.data.username) == key
         && validCard(request.resource.data)
-        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.username == request.resource.data.username;
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.username == request.resource.data.username
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.name == request.resource.data.name;
 
       // Doar numele și miniatura (când îți schimbi numele sau poza).
       allow update: if request.auth != null
         && resource.data.uid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'photoThumb'])
-        && validCard(request.resource.data);
+        && validCard(request.resource.data)
+        // Numele nou e cel din profilul tău (nu poți pune pe fișă numele altcuiva).
+        && (!('name' in request.resource.data.diff(resource.data).affectedKeys())
+          || request.resource.data.name == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.name);
 
       // La ștergerea contului, username-ul se eliberează.
       // Ștergerea unui username deja eliberat (reluarea unei ștergeri de cont eșuate) e permisă.
@@ -297,10 +303,21 @@ service cloud.firestore {
     // ținută la zi de aplicație. Oricine logat poate citi un profil anume (din grup, chat sau codul QR),
     // dar nu poate lista colecția. Data nașterii, genul, emailul și înscrierile rămân în users/{uid}.
     match /profiles/{uid} {
+      function owner() {
+        return get(/databases/$(database)/documents/users/$(uid)).data;
+      }
+      // Vârsta din data nașterii (sau `age` la profilurile vechi), ca în grupuri.
+      function ownerAge() {
+        return 'birthDate' in owner() ? calendarAge(owner().birthDate) : owner().get('age', -1);
+      }
       function validPublicProfile(d) {
         return d.keys().hasOnly(['name', 'age', 'city', 'bio', 'photoUrl', 'username', 'tags', 'updatedAt'])
           && d.name is string && d.name.size() > 0 && d.name.size() <= 50
           && (d.age == null || (d.age is int && d.age >= 0 && d.age <= 130))
+          // Numele și vârsta sunt cele din profilul complet (data nașterii e blocată după onboarding).
+          // ±1: aplicația calculează vârsta în ora României, regulile în UTC.
+          && d.name == owner().name
+          && (d.age == null || d.age == ownerAge() || d.age == ownerAge() + 1)
           && d.city is string && d.city.size() <= 60
           && d.bio is string && d.bio.size() <= 500
           && (d.photoUrl == null

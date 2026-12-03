@@ -22,8 +22,9 @@ function locationOf(event: Pick<Event, 'venueName' | 'address'>): string {
 
 /** Descrierea din calendar: textul organizatorului, nota despre oră și de unde afli mai multe. */
 function detailsOf(event: Pick<Event, 'description' | 'timeNote' | 'source' | 'ticketUrl'>): string {
-  const link = event.source?.url ?? event.ticketUrl;
-  return [event.description, event.timeNote, link ? `Detalii: ${link}` : null, tr('Adăugat din Crewd')]
+  // `||`, nu `??`: sursele fără link au url gol (''), și atunci trebuie să ajungem la linkul de bilete.
+  const link = event.source?.url || event.ticketUrl;
+  return [event.description, event.timeNote, link ? tr('Detalii: {link}', { link }) : null, tr('Adăugat din Crewd')]
     .filter((part): part is string => Boolean(part && part.trim()))
     .join('\n\n');
 }

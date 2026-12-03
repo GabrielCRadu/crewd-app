@@ -82,8 +82,6 @@ export interface Event {
   source: EventSource | null;
   /** Numele prietenilor care merg (mai târziu: calculat din lista de prieteni a utilizatorului). */
   friendsGoing: string[];
-  /** Câte persoane caută cu cine să meargă. */
-  lookingForCompanyCount: number;
 }
 
 /** Un eveniment + distanța (în km) față de utilizator, calculată în aplicație. */

@@ -24,7 +24,7 @@ import { tr } from '../i18n';
  *   grupului să citească și să scrie, iar un mesaj are exact câmpurile authorUid, authorName, text, createdAt.
  * - Fără Firebase: un depozit în memorie, cu câteva mesaje demo în grupurile mock formate (`…-demo-a`).
  *
- * Ecranele folosesc doar funcțiile de aici și hook-urile useGroupMessages / useLastMessage.
+ * Ecranele folosesc doar funcțiile de aici, hook-ul useGroupMessages și ChatActivity (ultimul mesaj din grupuri).
  */
 
 /** Eroare cu mesaj pentru utilizator. */
@@ -38,7 +38,10 @@ const EMPTY_MESSAGE = 'Mesajul e gol sau prea lung.';
 /** Câte mesaje (cele mai noi) încărcăm într-o conversație. */
 const MESSAGES_LIMIT = 50;
 
-/** Mesajul pentru utilizator, din orice eroare a chatului. */
+/**
+ * Mesajul pentru utilizator, din orice eroare a chatului. LEFT_GROUP_MESSAGE și mesajul gol rămân în română
+ * (chatRoomState compară cu LEFT_GROUP_MESSAGE): ecranul le trece prin `tr` la afișare.
+ */
 export function chatErrorMessage(e: unknown): string {
   if (e instanceof ChatActionError) return e.message;
   const code = typeof e === 'object' && e !== null && 'code' in e ? String((e as { code: unknown }).code) : '';

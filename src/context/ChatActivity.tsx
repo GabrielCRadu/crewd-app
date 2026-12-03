@@ -3,13 +3,16 @@ import type { ReactNode } from 'react';
 
 import { useAuth } from './AuthContext';
 import { useDirectThreads } from '../hooks/useDirectThreads';
+import { useFriends } from '../hooks/useFriends';
 import { useMyGroups } from '../hooks/useMyGroups';
 import { isFirebaseConfigured } from '../lib/firebase';
 import { subscribeToLastMessage } from '../services/chatService';
 import { useChatReadState } from '../services/chatReadState';
+import { idsWithStatus } from '../services/friendsService';
 import { MOCK_UID } from '../services/groupsService';
 import type { GroupMessage } from '../types/chat';
 import { dmReadKey, groupReadKey, isUnread } from '../utils/chatListRules';
+import { lastWithoutBlocked } from '../utils/chatRules';
 import { canOpenChat } from '../utils/groupRules';
 
 /*
@@ -35,6 +38,9 @@ export function ChatActivityProvider({ children }: { children: ReactNode }) {
   const threads = useDirectThreads();
   const read = useChatReadState();
   const [groupLast, setGroupLast] = useState<Record<string, GroupMessage | null>>({});
+  // Cei pe care i-ai blocat nu apar nici aici (previzualizare, bulina de necitit), ca în conversație.
+  const blocked = idsWithStatus(useFriends(), 'blocked');
+  const blockedKey = blocked.join(',');
 
   // Doar grupurile cu chat deschis (cele în formare n-au încă conversație).
   const chatGroups = groups.filter(canOpenChat);
@@ -60,23 +66,25 @@ export function ChatActivityProvider({ children }: { children: ReactNode }) {
   }, [groupsKey]);
 
   const value = useMemo<ChatActivity>(() => {
-    if (!read.loaded) return { groupLast, unreadGroupIds: [], unreadDmIds: [] };
+    const visibleLast = lastWithoutBlocked(groupLast, blocked);
+    if (!read.loaded) return { groupLast: visibleLast, unreadGroupIds: [], unreadDmIds: [] };
     const unreadGroupIds = chatGroups
       .filter((g) => {
-        const last = groupLast[g.id];
+        const last = visibleLast[g.id];
         return isUnread(last ? { at: last.createdAt, mine: last.authorUid === myUid } : null, read.lastRead[groupReadKey(g.eventId, g.id)]);
       })
       .map((g) => g.id);
     const unreadDmIds = Object.entries(threads)
       .filter(([personId, messages]) => {
+        if (blocked.includes(personId)) return false;
         const last = messages[messages.length - 1];
         return isUnread(last ? { at: last.sentAt, mine: last.fromMe } : null, read.lastRead[dmReadKey(personId)]);
       })
       .map(([personId]) => personId);
-    return { groupLast, unreadGroupIds, unreadDmIds };
-    // chatGroups se schimbă odată cu groupsKey (și cu lista de grupuri).
+    return { groupLast: visibleLast, unreadGroupIds, unreadDmIds };
+    // chatGroups se schimbă odată cu groupsKey (și cu lista de grupuri); blocked, odată cu blockedKey.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [groupLast, groups, threads, read, myUid]);
+  }, [groupLast, groups, threads, read, myUid, blockedKey]);
 
   return <ChatActivityContext.Provider value={value}>{children}</ChatActivityContext.Provider>;
 }

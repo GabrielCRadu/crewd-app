@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,19 +8,21 @@ import Avatar from '../components/Avatar';
 import GlassIconButton from '../components/GlassIconButton';
 import EventPoster from '../components/events/EventPoster';
 import { useDirectThreads } from '../hooks/useDirectThreads';
+import { useFriends } from '../hooks/useFriends';
 import { usePublicProfile } from '../hooks/usePublicProfile';
 import { useEvents } from '../hooks/useEvents';
 import { useModerationTick } from '../hooks/useModerationTick';
 import { useUserLocation } from '../hooks/useUserLocation';
 import type { ChatsStackParamList } from '../navigation/chatsTypes';
-import { openConversation, sendDirectText } from '../services/directMessagesService';
+import { NOT_FRIENDS_MESSAGE, dmSendErrorMessage, openConversation, sendDirectText } from '../services/directMessagesService';
 import type { DirectMessage } from '../services/directMessagesService';
+import { friendsLoaded, statusOf } from '../services/friendsService';
 import { getPerson } from '../services/peopleService';
 import { useMarkChatRead } from '../services/chatReadState';
 import { colors, onThemeChange } from '../theme/colors';
 import { glass, radii } from '../theme/shape';
 import type { Event } from '../types/events';
-import { isDmReadyToShow, removedMessageText } from '../utils/chatRules';
+import { MAX_MESSAGE_LENGTH, isDmReadyToShow, normalizeMessageText, removedMessageText } from '../utils/chatRules';
 import { formatEventDate, formatTime } from '../utils/dates';
 import { dmReadKey } from '../utils/chatListRules';
 import { tr } from '../i18n';
@@ -50,17 +52,28 @@ export default function DirectChatScreen({ navigation, route }: Props) {
   }, [all, moderationTick]);
   // Cât e deschisă, conversația e citită (pentru bulinele din lista de chat-uri).
   useMarkChatRead(dmReadKey(personId), messages[messages.length - 1]?.sentAt);
+  // Lista e inversată (cel mai nou întâi), ca în chatul de grup: se deschide jos, la ultimul mesaj,
+  // iar mesajele noi apar jos.
+  const listData = useMemo(() => [...messages].reverse(), [messages]);
+  const listRef = useRef<FlatList<DirectMessage>>(null);
+  // Doar prietenii își pot scrie (firestore.rules): după dezamicire sau blocare (în orice sens), bara de scriere se închide.
+  // Până vine prima listă de prieteni după login, bara rămâne deschisă (regulile refuză oricum un neprieten).
+  const friends = useFriends();
+  const canSend = !friendsLoaded() || statusOf(friends, personId) === 'friends';
   const location = useUserLocation();
   const { events } = useEvents(location.coords);
   const [draft, setDraft] = useState('');
 
   const send = () => {
-    const text = draft;
+    const text = normalizeMessageText(draft);
+    if (!text || !canSend) return;
     setDraft('');
+    listRef.current?.scrollToOffset({ offset: 0, animated: true });
     sendDirectText(personId, text).catch((e: unknown) => {
       console.warn('Nu am putut trimite mesajul:', e);
-      setDraft(text);
-      Alert.alert(tr('Mesaj'), tr('Nu a mers. Verifică conexiunea și încearcă din nou.'));
+      // Textul revine în câmp, fără să șteargă ce ai scris între timp.
+      setDraft((current) => current || text);
+      Alert.alert(tr('Mesaj'), dmSendErrorMessage(e));
     });
   };
 
@@ -106,7 +119,7 @@ export default function DirectChatScreen({ navigation, route }: Props) {
           <Avatar name={person?.name ?? '?'} size={38} photoUrl={person?.photoUrl} />
           <View style={styles.headerText}>
             <Text style={styles.headerTitle} numberOfLines={1}>
-              {person?.name ?? 'Prieten'}
+              {person?.name ?? tr('Prieten')}
             </Text>
             <Text style={styles.headerSubtitle}>{tr('Doar voi doi')}</Text>
           </View>
@@ -115,31 +128,39 @@ export default function DirectChatScreen({ navigation, route }: Props) {
 
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <FlatList
+          ref={listRef}
           style={styles.flex}
           contentContainerStyle={styles.messages}
-          data={messages}
+          data={listData}
           keyExtractor={(m) => m.id}
           renderItem={renderMessage}
+          inverted
+          keyboardShouldPersistTaps="handled"
           ListEmptyComponent={
             <Text style={styles.empty}>{person ? tr('Trimite-i lui {name} un eveniment sau un mesaj.', { name: person.name }) : tr('Trimite-i prietenului tău un eveniment sau un mesaj.')}</Text>
           }
         />
 
-        <View style={styles.composer}>
-          <TextInput
-            value={draft}
-            onChangeText={setDraft}
-            placeholder={tr('Scrie un mesaj…')}
-            placeholderTextColor={colors.muted}
-            selectionColor={colors.text}
-            style={styles.input}
-            onSubmitEditing={send}
-            returnKeyType="send"
-          />
-          <Pressable onPress={send} style={({ pressed }) => [styles.sendButton, pressed && styles.pressed]} accessibilityLabel={tr('Trimite')}>
-            <Ionicons name="arrow-up" size={22} color={colors.onLight} />
-          </Pressable>
-        </View>
+        {canSend ? (
+          <View style={styles.composer}>
+            <TextInput
+              value={draft}
+              onChangeText={setDraft}
+              placeholder={tr('Scrie un mesaj…')}
+              placeholderTextColor={colors.muted}
+              selectionColor={colors.text}
+              style={styles.input}
+              maxLength={MAX_MESSAGE_LENGTH}
+              onSubmitEditing={send}
+              returnKeyType="send"
+            />
+            <Pressable onPress={send} style={({ pressed }) => [styles.sendButton, pressed && styles.pressed]} accessibilityLabel={tr('Trimite')}>
+              <Ionicons name="arrow-up" size={22} color={colors.onLight} />
+            </Pressable>
+          </View>
+        ) : (
+          <Text style={styles.closedNotice}>{tr(NOT_FRIENDS_MESSAGE)}</Text>
+        )}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -183,7 +204,8 @@ const makeStyles = () =>
     headerText: { flex: 1 },
     headerTitle: { fontSize: 18, fontWeight: '700', color: colors.text },
     headerSubtitle: { fontSize: 12, color: colors.muted },
-    messages: { padding: 16, gap: 12, flexGrow: 1, justifyContent: 'flex-end' },
+    // Lista e inversată: „sus” în stil înseamnă jos pe ecran (puține mesaje stau jos, lângă bara de scriere).
+    messages: { padding: 16, gap: 12, flexGrow: 1, justifyContent: 'flex-start' },
     empty: { alignSelf: 'center', textAlign: 'center', color: colors.muted, fontSize: 14 },
     messageRow: { alignItems: 'flex-start', gap: 4, maxWidth: '85%' },
     messageRowMine: { alignSelf: 'flex-end', alignItems: 'flex-end' },
@@ -209,6 +231,15 @@ const makeStyles = () =>
       gap: 10,
       paddingHorizontal: 16,
       paddingVertical: 10,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    closedNotice: {
+      color: colors.muted,
+      fontSize: 14,
+      textAlign: 'center',
+      paddingHorizontal: 16,
+      paddingVertical: 16,
       borderTopWidth: 1,
       borderTopColor: colors.border,
     },

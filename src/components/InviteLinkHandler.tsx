@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import * as Linking from 'expo-linking';
 
 import { useAuth } from '../context/AuthContext';
@@ -13,6 +13,12 @@ interface Props {
 }
 
 /**
+ * Ultimul link deja tratat. Stă în afara componentei: schimbarea limbii sau a temei remontează
+ * RootNavigator (și componenta), iar linkul de pornire nu trebuie deschis din nou în aceeași rulare.
+ */
+let handledUrl: string | null = null;
+
+/**
  * Fără interfață: când aplicația e deschisă dintr-un link de invitație (cod QR scanat sau link
  * primit pe altă aplicație, cu username-ul celui care invită), duce la el:
  * - persoană de test: profilul ei complet, cu „Adaugă prieten”;
@@ -23,22 +29,21 @@ interface Props {
 export default function InviteLinkHandler({ onOpenProfile, onOpenPublic }: Props) {
   const url = Linking.useLinkingURL();
   const { status, profile } = useAuth();
-  const handled = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!url || url === handled.current) return;
+    if (!url || url === handledUrl) return;
     const username = usernameFromUrl(url);
     if (!username) return;
     // Fără cont complet încă: păstrăm linkul până apar tab-urile.
     if (status !== 'ready') return;
     const target = resolveInviteTarget(username, profile?.username ?? null);
     if (target.kind === 'self') {
-      handled.current = url;
+      handledUrl = url;
       return;
     }
     // Lăsăm tab-urile să se monteze înainte de navigare (la pornire sau imediat după onboarding).
     const timer = setTimeout(() => {
-      handled.current = url;
+      handledUrl = url;
       if (target.kind === 'person') onOpenProfile(target.personId);
       else onOpenPublic(target.username);
     }, 400);

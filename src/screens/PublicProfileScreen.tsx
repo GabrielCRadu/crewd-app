@@ -19,7 +19,7 @@ type Props = NativeStackScreenProps<ProfileStackParamList, 'PublicProfile'>;
  */
 export default function PublicProfileScreen({ navigation, route }: Props) {
   const { username } = route.params;
-  const { card, loading } = usePublicCard(username);
+  const { card, loading, error, retry } = usePublicCard(username);
 
   if (card) {
     return (
@@ -40,6 +40,14 @@ export default function PublicProfileScreen({ navigation, route }: Props) {
       <View style={styles.body}>
         {loading ? (
           <ActivityIndicator color={colors.text} />
+        ) : error ? (
+          // Căutarea n-a mers (ex. fără internet): contul poate exista, deci nu spunem că „nu mai există”.
+          <>
+            <Text style={styles.note}>{tr('Nu am putut încărca profilul. Verifică conexiunea.')}</Text>
+            <Pressable onPress={retry} style={styles.pill}>
+              <Text style={styles.pillText}>{tr('Încearcă din nou')}</Text>
+            </Pressable>
+          </>
         ) : (
           <>
             <Text style={styles.note}>{tr('Contul nu mai există.')}</Text>
@@ -58,7 +66,7 @@ const makeStyles = () =>
     safe: { flex: 1, backgroundColor: colors.background },
     header: { paddingHorizontal: 20, paddingTop: 8 },
     body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, padding: 32 },
-    note: { color: colors.muted, fontSize: 14 },
+    note: { color: colors.muted, fontSize: 14, textAlign: 'center' },
     pill: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: radii.pill, backgroundColor: colors.text, marginTop: 8 },
     pillText: { color: colors.onLight, fontWeight: '600' },
   });

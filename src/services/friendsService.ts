@@ -87,6 +87,11 @@ export function getFriendsState(): FriendsState {
   return combined;
 }
 
+/** Relațiile sunt cunoscute: modul fără Firebase, sau a venit primul snapshot după login. */
+export function friendsLoaded(): boolean {
+  return me === null || lastSnapshot !== null;
+}
+
 /** Cererea n-a putut fi trimisă (rețea sau refuz). Mesajul e neutru: cine e blocat nu află. */
 export class FriendRequestError extends Error {
   constructor() {
