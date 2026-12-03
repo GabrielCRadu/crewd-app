@@ -1,4 +1,4 @@
-import { Timestamp, deleteDoc, doc, getDoc, runTransaction, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { Timestamp, doc, getDoc, runTransaction, serverTimestamp, updateDoc } from 'firebase/firestore';
 
 import { db } from '../lib/firebase';
 import type { UserPreferences } from '../types/events';
@@ -76,7 +76,8 @@ export async function createProfile(uid: string, draft: ProfileDraft, photoThumb
   };
   const database = requireDb();
   await runTransaction(database, async (tx) => {
-    await reserveUsernameInTransaction(tx, uid, { username: draft.username, name: draft.name, photoThumb });
+    // Fișa publică primește numele curățat, ca users/ și profiles/.
+    await reserveUsernameInTransaction(tx, uid, { username: draft.username, name: profile.name, photoThumb });
     tx.set(doc(database, 'users', uid), {
       name: profile.name,
       username: draft.username,
@@ -113,11 +114,6 @@ export async function updateProfileFields(uid: string, changes: ProfileChanges):
 /** Scoate un tag învățat (din cardul „Învățate din evenimentele tale”). */
 export async function setLearnedTags(uid: string, learnedTags: string[]): Promise<void> {
   await updateDoc(doc(requireDb(), 'users', uid), { learnedTags, updatedAt: serverTimestamp() });
-}
-
-/** Șterge profilul (la ștergerea contului). */
-export async function deleteProfile(uid: string): Promise<void> {
-  await deleteDoc(doc(requireDb(), 'users', uid));
 }
 
 /** Înscrierile și scorurile tag-urilor salvate (null dacă nu există încă). */

@@ -82,7 +82,6 @@ const MOCK_EVENTS: MockEvent[] = [
     imageCredit: "iaBilet.ro",
     price: 0,
     friendsGoing: ['Andrei', 'Maria'],
-    lookingForCompanyCount: 5,
   },
   {
     id: 'e2',
@@ -99,7 +98,6 @@ const MOCK_EVENTS: MockEvent[] = [
     imageCredit: "Zile \u0219i Nop\u021bi",
     price: 20,
     friendsGoing: ['Maria', 'Andrei', 'Ioana'],
-    lookingForCompanyCount: 4,
   },
   {
     id: 'e3',
@@ -115,7 +113,6 @@ const MOCK_EVENTS: MockEvent[] = [
     imageCredit: "Zile \u0219i Nop\u021bi",
     price: 40,
     friendsGoing: ['Ioana'],
-    lookingForCompanyCount: 3,
   },
   {
     id: 'e4',
@@ -131,7 +128,6 @@ const MOCK_EVENTS: MockEvent[] = [
     imageCredit: "iaBilet.ro",
     price: 60,
     friendsGoing: ['Ioana'],
-    lookingForCompanyCount: 2,
   },
   {
     id: 'e7',
@@ -147,7 +143,6 @@ const MOCK_EVENTS: MockEvent[] = [
     imageCredit: "Zile \u0219i Nop\u021bi",
     price: 70,
     friendsGoing: ['Andrei'],
-    lookingForCompanyCount: 8,
   },
   {
     id: 'e8',
@@ -164,7 +159,6 @@ const MOCK_EVENTS: MockEvent[] = [
     imageCredit: "Zile \u0219i Nop\u021bi",
     price: 35,
     friendsGoing: ['Andrei', 'Maria'],
-    lookingForCompanyCount: 7,
   },
   {
     id: 'e9',
@@ -180,7 +174,6 @@ const MOCK_EVENTS: MockEvent[] = [
     imageCredit: "iaBilet.ro",
     price: 25,
     friendsGoing: ['Maria', 'Andrei'],
-    lookingForCompanyCount: 4,
   },
   {
     id: 'e10',
@@ -196,7 +189,6 @@ const MOCK_EVENTS: MockEvent[] = [
     imageCredit: "iaBilet.ro",
     price: 40,
     friendsGoing: ['Victor'],
-    lookingForCompanyCount: 3,
   },
   {
     id: 'e11',
@@ -212,7 +204,6 @@ const MOCK_EVENTS: MockEvent[] = [
     imageCredit: "OnEvent.ro",
     price: 0,
     friendsGoing: ['Victor'],
-    lookingForCompanyCount: 5,
   },
   {
     id: 'e12',
@@ -228,7 +219,6 @@ const MOCK_EVENTS: MockEvent[] = [
     imageCredit: "OnEvent.ro",
     price: 15,
     friendsGoing: ['Victor', 'Andrei'],
-    lookingForCompanyCount: 6,
   },
   {
     id: 'e13',
@@ -244,7 +234,6 @@ const MOCK_EVENTS: MockEvent[] = [
     imageCredit: "Zile \u0219i Nop\u021bi",
     price: 0,
     friendsGoing: ['Maria', 'Andrei', 'Ioana'],
-    lookingForCompanyCount: 9,
   },
   {
     id: 'e14',
@@ -260,7 +249,6 @@ const MOCK_EVENTS: MockEvent[] = [
     imageCredit: "OnEvent.ro",
     price: 150,
     friendsGoing: [],
-    lookingForCompanyCount: 4,
   },
   {
     id: 'e15',
@@ -276,7 +264,6 @@ const MOCK_EVENTS: MockEvent[] = [
     imageCredit: "OnEvent.ro",
     price: 0,
     friendsGoing: ['Ioana', 'Maria'],
-    lookingForCompanyCount: 11,
   },
 
   // ---------- Evenimente trecute (la care ai fost; apar în istoricul din Profil) ----------
@@ -295,7 +282,6 @@ const MOCK_EVENTS: MockEvent[] = [
     price: 30,
     // Bianca nu e încă prietenă: v-ați cunoscut aici și ți-a trimis cerere (vezi friendsService).
     friendsGoing: ['Maria', 'Andrei', 'Bianca'],
-    lookingForCompanyCount: 0,
   },
   {
     id: 'e17',
@@ -311,7 +297,6 @@ const MOCK_EVENTS: MockEvent[] = [
     imageCredit: "FITT",
     price: 0,
     friendsGoing: ['Ioana', 'Victor', 'Maria'],
-    lookingForCompanyCount: 0,
   },
   {
     id: 'e18',
@@ -327,7 +312,6 @@ const MOCK_EVENTS: MockEvent[] = [
     imageCredit: "iaBilet.ro",
     price: 0,
     friendsGoing: ['Victor'],
-    lookingForCompanyCount: 0,
   },
 ];
 

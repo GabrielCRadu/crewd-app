@@ -8,9 +8,11 @@ import {
   buildChatRows,
   chatRoomState,
   dayLabel,
+  isDeletedMessage,
   isDmReadyToShow,
   isReadyToShow,
   lastMessagePreview,
+  lastWithoutBlocked,
   normalizeMessageText,
   removedMessageText,
   withoutBlocked,
@@ -152,6 +154,22 @@ describe('lastMessagePreview', () => {
   it("prefixes someone else's message with their name", () => {
     expect(lastMessagePreview(msg('1', 'ana', 'Ana', now, 'Salut!'), 'me')).toBe('Ana: Salut!');
   });
+
+  it('shows a deleted account message as deleted, not empty', () => {
+    expect(lastMessagePreview(msg('1', 'gone', 'Cont șters', now, ''), 'me')).toBe('Cont șters: Mesaj șters');
+  });
+});
+
+describe('isDeletedMessage', () => {
+  it('is true for the empty text left by a deleted account', () => {
+    expect(isDeletedMessage({ text: '' })).toBe(true);
+    expect(isDeletedMessage({ text: '  ' })).toBe(true);
+  });
+
+  it('is false for normal or moderated messages', () => {
+    expect(isDeletedMessage({ text: 'salut' })).toBe(false);
+    expect(isDeletedMessage({ text: '', removed: { category: 'spam' } })).toBe(false);
+  });
 });
 
 describe('authorNameFor', () => {
@@ -224,6 +242,19 @@ describe('withoutBlocked', () => {
   it('hides messages from people you blocked', () => {
     const m = (id: string, authorUid: string) => ({ id, authorUid, authorName: authorUid, text: 'x', createdAt: new Date() });
     expect(withoutBlocked([m('1', 'a'), m('2', 'b'), m('3', 'a')], ['b']).map((x) => x.id)).toEqual(['1', '3']);
+  });
+});
+
+describe('lastWithoutBlocked', () => {
+  it('treats a last message from someone you blocked as no message (no preview, no unread dot)', () => {
+    const fromA = msg('1', 'a', 'A', now);
+    const fromB = msg('2', 'b', 'B', now);
+    expect(lastWithoutBlocked({ g1: fromA, g2: fromB, g3: null }, ['b'])).toEqual({ g1: fromA, g2: null, g3: null });
+  });
+
+  it('returns the same object when nobody is blocked', () => {
+    const last = { g1: msg('1', 'a', 'A', now) };
+    expect(lastWithoutBlocked(last, [])).toBe(last);
   });
 });
 

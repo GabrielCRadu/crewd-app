@@ -93,7 +93,7 @@ export default function GroupDetailsScreen({ navigation, route }: Props) {
     ]);
   };
 
-  const title = event?.title ?? 'Grup';
+  const title = event?.title ?? tr('Grup');
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>

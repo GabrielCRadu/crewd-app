@@ -27,6 +27,7 @@ import { useUserLocation } from '../hooks/useUserLocation';
 import type { EventsStackParamList } from '../navigation/eventsTypes';
 import { isJoined, joinEvent, leaveEvent } from '../services/preferencesService';
 import { hasRated } from '../services/ratingsService';
+import { getPerson } from '../services/peopleService';
 import { appearance, colors, onThemeChange } from '../theme/colors';
 import { type } from '../theme/typography';
 import { gradients } from '../theme/gradients';
@@ -217,7 +218,12 @@ export default function EventDetailsScreen({ navigation, route }: Props) {
           {/* 8. Prietenii care merg (înainte și după înscriere); tap → profilul lor */}
           <FriendsGoingSection
             event={event}
-            onOpenPerson={(personId) => navigation.navigate('PersonProfile', { personId })}
+            onOpenPerson={(personId) => {
+              // Persoanele de test au profilul lor; conturile reale, profilul complet (UserProfile, în tab-ul Profil),
+              // la fel ca openPersonProfile din RootNavigator.
+              if (getPerson(personId)) navigation.navigate('PersonProfile', { personId });
+              else navigation.getParent()?.navigate('Profile', { screen: 'UserProfile', params: { uid: personId }, initial: false });
+            }}
           />
         </View>
       </ScrollView>

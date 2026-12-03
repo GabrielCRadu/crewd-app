@@ -59,6 +59,11 @@ describe('Google Calendar', () => {
   it('fără sursă folosește linkul de bilete; fără niciunul, nu pune „Detalii”', () => {
     const withTicket = paramsOf(googleCalendarUrl(event({ source: null, ticketUrl: 'https://bilete.ro/1' }))).details;
     expect(withTicket).toContain('Detalii: https://bilete.ro/1');
+    // Sursa fără link (url gol) trece tot la linkul de bilete.
+    const emptySource = paramsOf(
+      googleCalendarUrl(event({ source: { name: 'Org', url: '' }, ticketUrl: 'https://bilete.ro/2' })),
+    ).details;
+    expect(emptySource).toContain('Detalii: https://bilete.ro/2');
     const none = paramsOf(googleCalendarUrl(event({ source: null, description: '' }))).details;
     expect(none).toBe('Adăugat din Crewd');
   });

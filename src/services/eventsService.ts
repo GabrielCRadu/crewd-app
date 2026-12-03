@@ -75,9 +75,8 @@ function fromDoc(doc: QueryDocumentSnapshot<DocumentData>): Event | null {
     ticketUrl: safeExternalUrl(d.ticketUrl),
     // Atribuirea rămâne vizibilă; linkul doar dacă e https (un link tel:/sms:/market: din import nu se deschide).
     source: d.sourceName ? { name: d.sourceName, url: safeExternalUrl(d.sourceUrl) ?? '' } : null,
-    // Cine merge / cine caută companie vor veni din înscrierile reale; până atunci, nimic inventat.
+    // Cine merge va veni din înscrierile reale; până atunci, nimic inventat.
     friendsGoing: [],
-    lookingForCompanyCount: 0,
   };
 }
 

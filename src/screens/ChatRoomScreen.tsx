@@ -133,11 +133,12 @@ export default function ChatRoomScreen({ navigation, route }: Props) {
     sendGroupMessage(eventId, groupId, { uid, name: authorNameFor(group.members, uid, profile?.name ?? '') }, text).catch((e: unknown) => {
       // Textul nu se pierde: revine în câmp, ca să poți încerca din nou.
       setDraft((current) => current || text);
-      Alert.alert(tr('Mesajul nu s-a trimis'), chatErrorMessage(e));
+      // Mesajele de eroare sunt chei românești (LEFT_GROUP_MESSAGE, mesajul gol): le traducem la afișare.
+      Alert.alert(tr('Mesajul nu s-a trimis'), tr(chatErrorMessage(e)));
     });
   };
 
-  const title = event?.title ?? 'Grup';
+  const title = event?.title ?? tr('Grup');
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -196,7 +197,7 @@ export default function ChatRoomScreen({ navigation, route }: Props) {
         />
 
         {/* Altă eroare decât ieșirea din grup (ex. fără internet): o spunem, nu lăsăm conversația goală. */}
-        {error ? <Text style={styles.errorText}>{error}</Text> : null}
+        {error ? <Text style={styles.errorText}>{tr(error)}</Text> : null}
 
         <View style={styles.composer}>
           <TextInput

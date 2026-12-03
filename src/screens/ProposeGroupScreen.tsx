@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,6 +12,7 @@ import GradientButton from '../components/GradientButton';
 import TextField from '../components/TextField';
 import { allProfileTags, useAuth } from '../context/AuthContext';
 import { useEvents } from '../hooks/useEvents';
+import { useMyGroups } from '../hooks/useMyGroups';
 import { useUserLocation } from '../hooks/useUserLocation';
 import type { EventsStackParamList } from '../navigation/eventsTypes';
 import { proposeGroup } from '../services/groupsService';
@@ -38,6 +39,9 @@ export default function ProposeGroupScreen({ navigation, route }: Props) {
   const location = useUserLocation();
   const { events } = useEvents(location.coords);
   const event = events.find((e) => e.id === eventId) ?? null;
+  // Grupul meu la acest eveniment: propunerea unui grup nou te scoate din el, deci întrebăm întâi.
+  const { groups: myGroups } = useMyGroups();
+  const myGroup = myGroups.find((g) => g.eventId === eventId) ?? null;
 
   const myAge = profile ? profileAge(profile, new Date()) : MIN_MEMBER_AGE;
   const [draft, setDraft] = useState<ProposalDraft | null>(null);
@@ -75,6 +79,18 @@ export default function ProposeGroupScreen({ navigation, route }: Props) {
     const found = proposalErrors(current, myAge, event.startsAt, new Date());
     setErrors(found);
     if (Object.keys(found).length > 0) return;
+    // Ca la intrarea în alt grup (EventGroupsSection): ești deja într-un grup la eveniment → confirmi schimbarea.
+    if (myGroup) {
+      Alert.alert(tr('Schimbi grupul?'), tr('Poți fi într-un singur grup la un eveniment. Ieși din cel actual și propui unul nou?'), [
+        { text: tr('Rămân'), style: 'cancel' },
+        { text: tr('Schimb'), onPress: () => void doPropose() },
+      ]);
+      return;
+    }
+    await doPropose();
+  };
+
+  const doPropose = async () => {
     setFormError(null);
     setSaving(true);
     try {

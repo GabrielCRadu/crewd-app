@@ -155,7 +155,7 @@ Data colectării, intervalul de date, numărul de evenimente, notele sursei și 
 
 - `src/lib/firebase.ts`: inițializarea și `db` (sau `null` fără config).
 - `src/services/eventsService.ts`: singurul loc care citește evenimentele. Ecranele folosesc `useEvents()`.
-- `friendsGoing` și `lookingForCompanyCount` nu sunt încă în Firestore. Până la înscrieri reale, `eventsService` le generează pentru demo.
+- `friendsGoing` nu e încă în Firestore. Până la înscrieri reale, `eventsService` îl lasă gol.
 
 ## Date și drepturi
 

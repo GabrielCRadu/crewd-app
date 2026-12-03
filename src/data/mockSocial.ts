@@ -1,5 +1,5 @@
 import type { LatLng } from '../types/events';
-import type { ChatGroup, ChatMessage, Friend, Person, Profile } from '../types/social';
+import type { Friend, Person, Profile } from '../types/social';
 import { usernameFromName } from '../utils/usernameRules';
 
 /*
@@ -146,71 +146,4 @@ export const FRIENDS: Friend[] = [
 /** Poziția absolută a unui prieten mock, relativ la locația dată. */
 export function placeAround(center: LatLng, offset: LatLng): LatLng {
   return { latitude: center.latitude + offset.latitude, longitude: center.longitude + offset.longitude };
-}
-
-export const MY_GROUPS: ChatGroup[] = [
-  {
-    id: 'g1',
-    name: 'Strategii și glume proaste',
-    eventTitle: 'Open Mic: Stand-up Night',
-    membersCount: 4,
-    commonTagsCount: 3,
-    meetupWhen: 'azi la 19:45',
-    meetupWhere: 'în fața intrării',
-    lastMessage: { author: 'Maria', text: 'aduc eu Dixit!', time: '18:42' },
-    unreadCount: 3,
-  },
-  {
-    id: 'g2',
-    name: 'Rockerii de cartier',
-    eventTitle: 'Concert rock: trupe locale',
-    membersCount: 5,
-    commonTagsCount: 2,
-    meetupWhen: 'sâmbătă la 19:15',
-    meetupWhere: 'la intrare',
-    lastMessage: { author: 'Andrei', text: 'luăm dopuri de urechi, nu discutăm', time: 'ieri' },
-    unreadCount: 0,
-  },
-];
-
-export const SUGGESTED_GROUPS: ChatGroup[] = [
-  {
-    id: 'g3',
-    name: 'Începători la stand-up',
-    eventTitle: 'Open Mic: Stand-up Night',
-    membersCount: 3,
-    commonTagsCount: 2,
-    meetupWhen: 'vineri la 20:00',
-    meetupWhere: 'la bar',
-    lastMessage: null,
-    unreadCount: 0,
-  },
-  {
-    id: 'g4',
-    name: 'Techno fără pretenții',
-    eventTitle: 'Warehouse Techno Night',
-    membersCount: 5,
-    commonTagsCount: 4,
-    meetupWhen: 'sâmbătă la 23:00',
-    meetupWhere: 'la intrare',
-    lastMessage: null,
-    unreadCount: 0,
-  },
-];
-
-export const MESSAGES: Record<string, ChatMessage[]> = {
-  g1: [
-    { id: 'm1', author: 'Maria', text: 'Salut tuturor! Cine vine sigur diseară?' },
-    { id: 'm2', author: 'Andrei', text: 'Eu vin. Ajung puțin mai devreme să prind masă.' },
-    { id: 'm3', author: null, text: 'Vin și eu! E prima dată când ajung acolo, ne vedem în față?' },
-    { id: 'm4', author: 'Maria', text: 'Da, 19:45 în fața intrării. Aduc eu Dixit!' },
-  ],
-  g2: [
-    { id: 'm1', author: 'Andrei', text: 'luăm dopuri de urechi, nu discutăm' },
-  ],
-};
-
-/** Găsește un grup (al tău sau sugerat) după id. */
-export function getGroup(id: string): ChatGroup | undefined {
-  return [...MY_GROUPS, ...SUGGESTED_GROUPS].find((g) => g.id === id);
 }

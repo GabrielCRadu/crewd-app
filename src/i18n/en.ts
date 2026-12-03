@@ -200,6 +200,7 @@ export const EN: Record<string, string> = {
   'Adaugă în Google Calendar': 'Add to Google Calendar',
   'Adaugă {title} în Google Calendar': 'Add {title} to Google Calendar',
   'Adăugat din Crewd': 'Added from Crewd',
+  'Detalii: {link}': 'Details: {link}',
   'Nu am putut deschide Google Calendar': "Couldn't open Google Calendar",
   'Verifică dacă ai un browser sau aplicația Google Calendar.': 'Check that you have a browser or the Google Calendar app.',
   '{p} și {p2} merg și ei': '{p} and {p2} are going too',
@@ -263,6 +264,8 @@ export const EN: Record<string, string> = {
   'Schimbi grupul?': 'Switch groups?',
   'Poți fi într-un singur grup la un eveniment. Ieși din cel actual și intri aici?':
     'You can be in only one group per event. Leave your current one and join this?',
+  'Poți fi într-un singur grup la un eveniment. Ieși din cel actual și propui unul nou?':
+    'You can be in only one group per event. Leave your current one and propose a new one?',
   'Schimb': 'Switch',
   'Nu ai putut intra': "Couldn't join",
   'Nu te încadrezi în intervalul de vârstă al grupului.': "You're outside the group's age range.",
@@ -320,12 +323,19 @@ export const EN: Record<string, string> = {
   'Verifică conexiunea la internet și încearcă din nou.': 'Check your internet connection and try again.',
   'Verifică conexiunea și încearcă din nou.': 'Check your connection and try again.',
   'Pe hartă': 'Show on map',
+  'Nu mai sunteți prieteni.': "You're no longer friends.",
+  'Mesaj șters': 'Deleted message',
+  'Cont șters': 'Deleted account',
+  'Grup': 'Group',
+  'Eveniment': 'Event',
+  'Prieten': 'Friend',
 
   // ---------- Hartă ----------
   'Prieteni': 'Friends',
   'Tu': 'You',
   'Scrie-i': 'Message',
   'Locația mea e vizibilă pentru prieteni': 'Show my location to friends',
+  'Niciun prieten nu își arată locația acum.': 'No friends are sharing their location right now.',
 
   // ---------- Profil ----------
   'Despre mine': 'About me',
@@ -454,6 +464,7 @@ export const EN: Record<string, string> = {
   'Blochează': 'Block',
   'Blochezi pe {name}?': 'Block {name}?',
   'Blocat': 'Blocked',
+  'Blocați': 'Blocked',
   'Deblochează': 'Unblock',
   'Prietenia și cererile se șterg, iar persoana nu te mai poate adăuga. Nu află că ai blocat-o.':
     "The friendship and requests are deleted, and they can't add you anymore. They won't know you blocked them.",
@@ -512,6 +523,7 @@ export const EN: Record<string, string> = {
   'Între timp altcineva a ales acest username. Alege altul.': 'Someone else picked this username in the meantime. Choose another one.',
   'Nu am putut salva. Verifică conexiunea și încearcă din nou.': "Couldn't save. Check your connection and try again.",
   'Contul nu mai există.': 'This account no longer exists.',
+  'Nu am putut încărca profilul. Verifică conexiunea.': "Couldn't load the profile. Check your connection.",
   'Hai să fim prieteni pe Crewd! @{username} {url}': "Let's be friends on Crewd! @{username} {url}",
   // ---------- Profilul membrului, tema ----------
   'A propus grupul': 'Proposed the group',

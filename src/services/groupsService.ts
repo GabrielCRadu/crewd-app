@@ -62,11 +62,6 @@ async function guard<T>(action: () => Promise<T>): Promise<T> {
 
 let myGroupByEvent: Record<string, string> = {};
 
-/** Grupulețul în care sunt la evenimentul dat (din ultima stare cunoscută), sau null. */
-export function getMyGroupIdForEvent(eventId: string): string | null {
-  return myGroupByEvent[eventId] ?? null;
-}
-
 // ---------------------------------------------------------------------------------------------
 // Firestore
 

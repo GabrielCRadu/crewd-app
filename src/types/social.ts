@@ -54,25 +54,3 @@ export interface Profile {
   /** Tag-uri adăugate automat din evenimentele la care s-a înscris. */
   learnedTags: string[];
 }
-
-/** Un grup de chat (al tău sau sugerat). */
-export interface ChatGroup {
-  id: string;
-  name: string;
-  eventTitle: string;
-  membersCount: number;
-  commonTagsCount: number;
-  /** Ex. „azi la 19:45”. */
-  meetupWhen: string;
-  /** Ex. „în fața intrării”. */
-  meetupWhere: string;
-  lastMessage: { author: string; text: string; time: string } | null;
-  unreadCount: number;
-}
-
-export interface ChatMessage {
-  id: string;
-  /** null = mesajul utilizatorului curent. */
-  author: string | null;
-  text: string;
-}

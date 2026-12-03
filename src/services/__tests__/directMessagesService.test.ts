@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import type { RemoteDm, RemoteThread } from '../dmFirestore';
 import * as remote from '../dmFirestore';
 import {
+  dmSendErrorMessage,
   getDirectThreads,
   openConversation,
   sendDirectText,
@@ -56,6 +57,18 @@ describe('direct messages with real accounts', () => {
     startDmSync('me');
     await sendDirectText('u9', '  Ce faci?  ');
     expect(remote.sendDm).toHaveBeenCalledWith('me', 'u9', { text: 'Ce faci?' });
+  });
+
+  it('does not send a message made only of invisible characters', async () => {
+    startDmSync('me');
+    (remote.sendDm as jest.Mock).mockClear();
+    await sendDirectText('u9', '​​  ');
+    expect(remote.sendDm).not.toHaveBeenCalled();
+  });
+
+  it('explains a refused send as no longer being friends, not as a connection problem', () => {
+    expect(dmSendErrorMessage({ code: 'permission-denied' })).toBe('Nu mai sunteți prieteni.');
+    expect(dmSendErrorMessage(new Error('unavailable'))).toMatch(/conexiunea/);
   });
 
   it('forgets real conversations on stop', () => {

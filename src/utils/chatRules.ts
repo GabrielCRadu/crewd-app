@@ -75,10 +75,24 @@ export function authorNameFor(members: Record<string, { name: string }>, uid: st
   return members[uid]?.name ?? profileName;
 }
 
+/**
+ * Mesajul unui cont șters: functions/src/account.ts îi golește textul (și pune numele „Cont șters”).
+ * Un mesaj eliminat de moderare nu intră aici (are `removed`).
+ */
+export function isDeletedMessage(message: { text: string; removed?: unknown }): boolean {
+  return !message.removed && message.text.trim() === '';
+}
+
 /** Previzualizarea din lista de chat-uri: „Tu: …” sau „Ana: …”. */
 export function lastMessagePreview(message: GroupMessage, myUid: string): string {
-  const who = message.authorUid === myUid ? 'Tu' : message.authorName;
-  return `${who}: ${message.removed ? removedMessageText(message.removed.category, false) : message.text}`;
+  const deleted = isDeletedMessage(message);
+  const who = message.authorUid === myUid ? tr('Tu') : deleted ? tr('Cont șters') : message.authorName;
+  const body = message.removed
+    ? removedMessageText(message.removed.category, false)
+    : deleted
+      ? tr('Mesaj șters')
+      : message.text;
+  return `${who}: ${body}`;
 }
 
 /** Numele categoriilor de moderare (functions/src/moderation/rules.ts), pentru autorul mesajului eliminat. */
@@ -173,4 +187,20 @@ export function isDmReadyToShow(
 export function withoutBlocked(messages: GroupMessage[], blockedUids: string[]): GroupMessage[] {
   if (blockedUids.length === 0) return messages;
   return messages.filter((m) => !blockedUids.includes(m.authorUid));
+}
+
+/**
+ * Ultimele mesaje din grupuri (lista de chat-uri), fără cele ale persoanelor blocate: un astfel de mesaj
+ * contează ca „niciun mesaj” (nu apare în previzualizare și nu aprinde bulina de necitit), ca în conversație.
+ */
+export function lastWithoutBlocked(
+  groupLast: Record<string, GroupMessage | null>,
+  blockedUids: string[],
+): Record<string, GroupMessage | null> {
+  if (blockedUids.length === 0) return groupLast;
+  const next: Record<string, GroupMessage | null> = {};
+  for (const [groupId, message] of Object.entries(groupLast)) {
+    next[groupId] = message && blockedUids.includes(message.authorUid) ? null : message;
+  }
+  return next;
 }

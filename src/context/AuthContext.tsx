@@ -242,10 +242,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       if (photoChanged) void refreshMyPhotoInGroups(isFirebaseConfigured ? profile.uid : MOCK_UID, full.photoThumb ?? null);
       // Fișa publică (din codul QR) ține numele și miniatura la zi; o eroare aici nu anulează salvarea.
-      const nameChanged = changes.name !== undefined && changes.name !== profile.name;
+      // Numele curățat (ca în users/ și profiles/), comparat tot curățat.
+      const nameChanged = clean.name !== undefined && clean.name !== profile.name;
       if (profile.username && (photoChanged || nameChanged)) {
         updatePublicCard(profile.username, {
-          ...(nameChanged ? { name: changes.name } : {}),
+          ...(nameChanged ? { name: clean.name } : {}),
           ...(photoChanged ? { photoThumb: full.photoThumb ?? null } : {}),
         }).catch((e: unknown) => console.warn('Nu am putut actualiza fișa publică:', e));
       }

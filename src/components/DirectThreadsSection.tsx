@@ -2,8 +2,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import Avatar from './Avatar';
 import { useDirectThreads } from '../hooks/useDirectThreads';
+import { useFriends } from '../hooks/useFriends';
 import { sortedThreads } from '../services/directMessagesService';
 import type { DirectMessage } from '../services/directMessagesService';
+import { idsWithStatus } from '../services/friendsService';
 import { getPerson } from '../services/peopleService';
 import { isDmReadyToShow, removedMessageText } from '../utils/chatRules';
 import { useModerationTick } from '../hooks/useModerationTick';
@@ -21,7 +23,7 @@ interface Props {
 
 /** Ultimul mesaj, pe scurt: textul sau „Ai trimis un eveniment”. */
 function preview(message: DirectMessage, now: number): string {
-  const who = message.fromMe ? 'Tu: ' : '';
+  const who = message.fromMe ? `${tr('Tu')}: ` : '';
   // Un mesaj nou al prietenului apare abia după moderare (sau după 60 s): până atunci, „…”.
   if (!isDmReadyToShow(message, now)) return '…';
   // Lista vine din dms/{a_b}: un ultim mesaj eliminat are textul și evenimentul golite.
@@ -32,7 +34,9 @@ function preview(message: DirectMessage, now: number): string {
 
 /** Tab-ul „Mesaje directe” din Chat: conversațiile doar cu un prieten, cea mai recentă prima. */
 export default function DirectThreadsSection({ onOpen, unreadIds }: Props) {
-  const threads = sortedThreads(useDirectThreads());
+  // Conversațiile cu cei pe care i-ai blocat nu mai apar în listă.
+  const blocked = idsWithStatus(useFriends(), 'blocked');
+  const threads = sortedThreads(useDirectThreads()).filter((t) => !blocked.includes(t.personId));
   const real = usePublicProfiles(threads.map((t) => t.personId).filter((id) => !getPerson(id)));
   // Cât un mesaj nou așteaptă moderarea, lista se reîmprospătează (apare după verificare sau după 60 s).
   useModerationTick(threads.some((t) => !isDmReadyToShow(t.last, Date.now())));

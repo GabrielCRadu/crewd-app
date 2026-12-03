@@ -197,10 +197,10 @@ function LoadingScreen({ error, onRetry, onSignOut }: { error: string | null; on
   );
 }
 
-/** Cele 5 tab-uri ale aplicației (după login și onboarding). */
 /** Înălțimea barei de jos, fără zona de siguranță a telefonului (standardul React Navigation e ~49). */
 const TAB_BAR_HEIGHT = 64;
 
+/** Cele 4 tab-uri ale aplicației (după login și onboarding). */
 function MainTabs() {
   return (
     <Tab.Navigator
@@ -245,6 +245,8 @@ function MainTabBar({ state, navigation }: MaterialTopTabBarProps) {
         if (!tab) return null;
         const focused = state.index === index;
         const color = focused ? colors.text : colors.faint;
+        // Bulina nu e anunțată separat (e în interiorul butonului), așa că intră în eticheta tab-ului.
+        const unread = tab.name === 'Chats' && chatUnread;
         const onPress = () => {
           // Ca la tab-urile obișnuite: apăsat din nou pe tab-ul activ, stiva lui revine la început.
           const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -256,13 +258,13 @@ function MainTabBar({ state, navigation }: MaterialTopTabBarProps) {
             onPress={onPress}
             accessibilityRole="tab"
             accessibilityState={{ selected: focused }}
-            accessibilityLabel={tr(tab.title)}
+            accessibilityLabel={unread ? `${tr(tab.title)}, ${tr('Mesaje necitite')}` : tr(tab.title)}
             style={styles.tabBarItem}
           >
             <View style={[styles.iconPill, focused && styles.iconPillActive]}>
               <Ionicons name={focused ? tab.iconActive : tab.icon} size={20} color={color} />
               {/* Bulina: ai mesaje necitite (grupuri sau directe) */}
-              {tab.name === 'Chats' && chatUnread ? <View style={styles.unreadDot} accessibilityLabel={tr('Mesaje necitite')} /> : null}
+              {unread ? <View style={styles.unreadDot} /> : null}
             </View>
             <Text style={[styles.tabLabel, { color }]}>{tr(tab.title)}</Text>
           </Pressable>

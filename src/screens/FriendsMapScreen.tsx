@@ -17,6 +17,7 @@ import type { CategoryId } from '../types/events';
 import { addDistance, isUpcomingOrLive, matchesCategories, sortByDate } from '../utils/eventFilters';
 import { useFriendsOnMap } from '../hooks/useFriendsOnMap';
 import { useLocationVisibility } from '../hooks/useLocationVisibility';
+import { useNow } from '../hooks/useNow';
 import { useUserLocation } from '../hooks/useUserLocation';
 import { findPersonByName } from '../services/peopleService';
 import { appearance, colors, onThemeChange } from '../theme/colors';
@@ -50,12 +51,16 @@ export default function FriendsMapScreen() {
   const { events: allEvents } = useEvents(location.coords);
   // Modul Evenimente: ca harta din tab-ul Evenimente (din categoriile alese, cu distanța până la tine).
   const [categoryIds, setCategoryIds] = useState<CategoryId[]>([]);
+  // Ora curentă, la fiecare minut: evenimentele terminate dispar de pe hartă cât stai pe ecran (ca în EventsScreen).
+  const now = useNow();
   const events = useMemo(
     () =>
       sortByDate(
-        addDistance(allEvents, location.coords).filter((e) => isUpcomingOrLive(e) && matchesCategories(e, categoryIds)),
+        addDistance(allEvents, location.coords).filter(
+          (e) => isUpcomingOrLive(e, now.getTime()) && matchesCategories(e, categoryIds),
+        ),
       ),
-    [allEvents, location.coords, categoryIds],
+    [allEvents, location.coords, categoryIds, now],
   );
   // Prietenii (încă mock, vezi src/services/friendsMapService.ts). Până alegi pe cineva, cardul îl arată pe primul.
   const friends = useFriendsOnMap(location.coords, allEvents);
@@ -71,6 +76,19 @@ export default function FriendsMapScreen() {
     const person = findPersonByName(name);
     if (person) navigation.navigate('Profile', { screen: 'PersonProfile', params: { personId: person.id }, initial: false });
   };
+
+  // „Locația mea e vizibilă pentru prieteni”: în cardul prietenului selectat sau, fără prieteni pe hartă, în cardul gol.
+  const visibilityRow = (
+    <View style={styles.visibilityRow}>
+      <Text style={styles.visibilityText}>{tr('Locația mea e vizibilă pentru prieteni')}</Text>
+      <Switch
+        value={isVisible}
+        onValueChange={setIsVisible}
+        trackColor={{ true: colors.primary, false: colors.cardStrong }}
+        thumbColor={colors.text}
+      />
+    </View>
+  );
 
   // Când aflăm locația reală, mutăm harta acolo.
   useEffect(() => {
@@ -173,17 +191,16 @@ export default function FriendsMapScreen() {
               />
             </View>
             <View style={styles.separator} />
-            <View style={styles.visibilityRow}>
-              <Text style={styles.visibilityText}>{tr('Locația mea e vizibilă pentru prieteni')}</Text>
-              <Switch
-                value={isVisible}
-                onValueChange={setIsVisible}
-                trackColor={{ true: colors.primary, false: colors.cardStrong }}
-                thumbColor={colors.text}
-              />
-            </View>
+            {visibilityRow}
           </View>
-        ) : null}
+        ) : (
+          // Niciun prieten pe hartă (ex. conturile reale, fără locații încă): mesajul și comutatorul locației tale.
+          <View style={styles.card}>
+            <Text style={styles.cardStatus}>{tr('Niciun prieten nu își arată locația acum.')}</Text>
+            <View style={styles.separator} />
+            {visibilityRow}
+          </View>
+        )}
       </View>
       )}
     </SafeAreaView>

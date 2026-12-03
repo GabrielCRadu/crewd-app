@@ -34,10 +34,12 @@ Operatorul datelor tale este **[__]** („noi”), CUI [__], cu sediul în [__].
 - **Tag-uri de pornire:** interesele alese la crearea contului (de exemplu Concerte, Jazz, Drumeții).
 - **Grupuri:** grupurile pe care le propui sau în care intri (intervalul de vârstă, „vibe-ul”, locul și ora întâlnirii) și mesajele trimise în chatul grupului. Când intri într-un grup, în el se copiază numele, vârsta, tag-urile și miniatura pozei tale.
 - **Prieteni:** cererile de prietenie trimise și primite, prieteniile acceptate (cine, cine a cerut și când) și persoanele pe care le-ai blocat.
+- **Mesaje directe:** mesajele pe care le schimbi cu un prieten în conversațiile directe (textul și evenimentele trimise), împreună cu ora trimiterii. Le salvăm pe serverele noastre (Cloud Firestore), ca să le vedeți amândoi pe orice telefon. Mesajele directe sunt posibile doar între prieteni.
 
 ### 3.2 Datele care rezultă din folosirea aplicației
 
-- **Activitate:** evenimentele la care te-ai înscris și grupurile în care ai intrat sau din care ai ieșit.
+- **Activitate:** evenimentele la care te-ai înscris și grupurile în care ai intrat sau din care ai ieșit. Separat, păstrăm și lista evenimentelor la care ești înscris, pe care o văd prietenii tăi (secțiunea 6).
+- **Moderare:** pentru mesajele ascunse sau notate de moderarea automată, verdictul (categoria și motivul) și textul original, într-un jurnal privat (secțiunile 4 și 10).
 - **Preferințe învățate:** tag-urile și scorurile actualizate automat după înscrieri.
 - **Date tehnice:** identificatorul contului și datele necesare ca aplicația să funcționeze (de exemplu ora la care s-a salvat o modificare). Nu folosim instrumente de statistici sau de publicitate.
 
@@ -49,11 +51,11 @@ Operatorul datelor tale este **[__]** („noi”), CUI [__], cu sediul în [__].
 
 ### 3.4 Date salvate doar pe telefon
 
-Pe telefon se păstrează sesiunea de logare (ca să nu te loghezi la fiecare pornire), limba aleasă și setarea de vizibilitate a locației. Le poți șterge dezinstalând aplicația.
+Pe telefon se păstrează sesiunea de logare (ca să nu te loghezi la fiecare pornire), limba și tema alese, setarea de vizibilitate a locației, momentul în care ai citit ultima dată fiecare conversație (ca să știm ce mesaje sunt necitite) și reamintirile deja afișate. Le poți șterge dezinstalând aplicația.
 
 ### 3.5 Funcții în testare
 
-Unele funcții sunt încă în testare și **nu trimit nimic pe serverele noastre**: mesajele directe, evaluările de după evenimente, badge-urile, raportările și harta cu prieteni. În versiunea actuală, ce faci în ele rămâne doar pe telefonul tău și se pierde când închizi aplicația; persoanele și pozițiile din ele sunt date de test. Când aceste funcții vor salva date pe server, actualizăm politica și te anunțăm înainte (secțiunea 14).
+Unele funcții sunt încă în testare și **nu trimit nimic pe serverele noastre**: evaluările de după evenimente, badge-urile, raportările și harta cu prieteni. În versiunea actuală, ce faci în ele rămâne doar pe telefonul tău și se pierde când închizi aplicația; persoanele și pozițiile din ele sunt date de test. Când aceste funcții vor salva date pe server, actualizăm politica și te anunțăm înainte (secțiunea 14).
 
 ### 3.6 Date pe care nu le cerem
 
@@ -63,7 +65,8 @@ Nu îți cerem date sensibile: sănătate, religie, orientare sexuală, opinii p
 
 - **Crearea și administrarea contului** (cont, profil): executarea contractului, art. 6(1)(b) GDPR.
 - **Afișarea evenimentelor și a distanțelor** (locația, doar pe telefon, și tag-urile): executarea contractului; permisiunea de localizare o dai din telefon.
-- **Înscrierea la evenimente, grupurile și chatul** (activitate, profil, mesaje): executarea contractului.
+- **Înscrierea la evenimente, grupurile, chatul și mesajele directe** (activitate, profil, mesaje): executarea contractului.
+- **„Prieteni care participă”** (lista evenimentelor la care ești înscris, arătată prietenilor tăi): executarea contractului.
 - **Potrivirea:** ordonarea evenimentelor și a grupurilor după tag-uri comune și vârstă și actualizarea automată a tag-urilor (vârstă, tag-uri, activitate). Temei: executarea contractului [sau interes legitim, art. 6(1)(f); de confirmat cu un avocat].
 - **Fișa publică, profilul public și codul QR** (username, nume, vârstă, oraș, descriere, poză, tag-uri alese): executarea contractului, ca ceilalți să te poată recunoaște și găsi.
 - **Prieteni** (cereri, prietenii, blocări, prieteni în comun): executarea contractului.
@@ -103,11 +106,14 @@ Unele tag-uri sau evenimente pot sugera informații sensibile, de exemplu religi
 - **Fișa ta publică** (username-ul, numele și miniatura pozei): orice utilizator logat care îți știe username-ul, de exemplu din codul tău QR sau din linkul de invitație. Nu se poate căuta în listă: trebuie să știi username-ul.
 - **În grupurile de la evenimente** (numele, vârsta, tag-urile și miniatura pozei tale): orice utilizator logat care se uită la grupurile acelui eveniment, ca să-și aleagă grupul.
 - **Mesajele din chatul de grup:** doar membrii grupului.
+- **Mesajele directe:** doar tu și prietenul cu care vorbești.
+- **Evenimentele la care ești înscris:** prietenii tăi (de exemplu la „Prieteni care participă”, în pagina unui eveniment). Cine nu îți e prieten nu le vede.
 - **Profilul tău public** (numele, vârsta, orașul, descrierea, poza, username-ul și tag-urile alese de tine): orice utilizator logat care ajunge la el, de exemplu din lista de membri a unui grup, din chat sau din codul tău QR. Nu se poate căuta în listă.
 - **Prieteniile:** o cerere o văd doar cei doi. O prietenie acceptată o văd cei doi și prietenii oricăruia dintre ei, ca să apară „prieteni în comun”; astfel, un prieten de-al tău poate afla dacă ești prieten cu o anumită persoană pe care o cunoaște. Lista ta completă de prieteni nu o vede nimeni altcineva.
 - **Blocările:** le vezi doar tu. Persoana blocată nu e anunțată, dar observă că nu-ți mai poate trimite cereri.
-- **Restul profilului** (emailul, data nașterii, genul, înscrierile, tag-urile învățate): nu le vede nimeni altcineva.
-- **Funcțiile în testare** (mesaje directe, evaluări): acum nu se trimit altor utilizatori (secțiunea 3.5). Când vor funcționa, vor arăta astfel: mesajele directe doar persoanei cu care vorbești; evenimentele la care mergi doar prietenilor; evaluările anonim, pe profil apărând doar totalurile, iar un badge abia când l-au propus 3 persoane diferite. Într-un grup mic, ceilalți pot uneori deduce cine a dat o evaluare.
+- **Restul profilului** (emailul, data nașterii, genul, istoricul grupurilor, tag-urile învățate): nu le vede nimeni altcineva.
+- **Jurnalul de moderare:** nu îl vede nimeni din aplicație (secțiunea 10).
+- **Funcțiile în testare** (evaluări): acum nu se trimit altor utilizatori (secțiunea 3.5). Când vor funcționa, vor arăta astfel: evaluările anonim, pe profil apărând doar totalurile, iar un badge abia când l-au propus 3 persoane diferite. Într-un grup mic, ceilalți pot uneori deduce cine a dat o evaluare.
 
 ## 7. Cui transmitem datele
 
@@ -151,12 +157,14 @@ Ai dreptul:
 
 ## 10. Cât timp păstrăm datele
 
-- **Cont și profil:** cât timp ai cont. Când îți ștergi contul (Setări → Șterge contul), se șterg contul, profilul, înscrierile și locul tău în grupuri, iar username-ul și fișa publică se eliberează.
-- **Mesajele din chatul de grup:** rămân vizibile celorlalți membri, cu numele tău, [__] (de exemplu până la ștergerea grupului), pentru că fac parte și din conversația lor.
+- **Cont și profil:** cât timp ai cont. Când îți ștergi contul (Setări → Șterge contul), se șterg contul, profilul, înscrierile (inclusiv lista văzută de prieteni), locul tău în grupuri, prieteniile, cererile de prietenie și blocările, iar username-ul și fișa publică se eliberează.
+- **Mesajele din chatul de grup:** rămân vizibile celorlalți membri, cu numele tău, [__] (de exemplu până la ștergerea grupului), pentru că fac parte și din conversația lor. Când îți ștergi contul, ele rămân în conversație fără text, cu numele „Cont șters”.
+- **Mesajele directe:** cât timp ai cont. Când îți ștergi contul, se șterg mesajele trimise de tine și conversațiile directe în care ai fost.
 - **Mesajele ascunse sau notate de moderare:** textul original se păstrează 30 de zile într-un jurnal pe care nu îl vede nimeni din aplicație (pentru contestații și abuzuri), apoi se șterge automat. Se păstrează cele 30 de zile și dacă îți ștergi contul.
 - **Locația:** nu se păstrează pe serverele noastre.
 - **Istoricul înscrierilor și tag-urile:** cât timp ai cont.
 - **Funcțiile în testare** (secțiunea 3.5): nimic pe server; pe telefon, până închizi aplicația.
+- **Datele salvate doar pe telefon** (secțiunea 3.4): până dezinstalezi aplicația.
 - **Copii de siguranță:** se suprascriu în [__] zile.
 
 ## 11. Securitatea datelor
